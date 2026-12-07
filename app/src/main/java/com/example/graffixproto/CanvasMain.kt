@@ -1,0 +1,73 @@
+package com.example.graffixproto
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DrawingCanvasScreen(
+    canvasName: String = "New Canvas",
+    viewModel: DrawingViewModel = viewModel(),
+    onBack: () -> Unit
+) {
+    val state by viewModel.state.collectAsState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(canvasName) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { viewModel.onAction(DrawingAction.OnClearCanvasClick) }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Clear Canvas")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFFE7EBDD)
+                )
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(Color(0xFFE7EBDD))
+        ) {
+            DrawingCanvas(
+                paths = state.paths,
+                currentPath = state.currentPath,
+                onAction = viewModel::onAction,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+            Surface(
+                color = Color.White,
+                tonalElevation = 4.dp
+            ) {
+                CanvasControls(
+                    selectedColor = state.selectedColor,
+                    colors = allColors,
+                    onSelectColor = { viewModel.onAction(DrawingAction.OnSelectColor(it)) },
+                    brushSize = state.brushSize,
+                    onSelectBrushSize = { viewModel.onAction(DrawingAction.OnSelectBrushSize(it)) },
+                    onClearCanvas = { viewModel.onAction(DrawingAction.OnClearCanvasClick) }
+                )
+            }
+        }
+    }
+}

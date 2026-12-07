@@ -26,17 +26,42 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.graffixproto.ui.theme.GraffiXProtoTheme
 
+enum class AppScreen {
+    Home,
+    DrawingCanvas
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             GraffiXProtoTheme {
+                var currentScreen by remember { mutableStateOf(AppScreen.Home) }
+                var activeCanvas by remember { mutableStateOf<ArtCanvas?>(null) }
+
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    GraffiXHomeScreen()
+                    when (currentScreen) {
+                        AppScreen.Home -> {
+                            GraffiXHomeScreen(
+                                onOpenCanvas = { canvas ->
+                                    activeCanvas = canvas
+                                    currentScreen = AppScreen.DrawingCanvas
+                                }
+                            )
+                        }
+                        AppScreen.DrawingCanvas -> {
+                            DrawingCanvasScreen(
+                                canvasName = activeCanvas?.name ?: "New Canvas",
+                                onBack = {
+                                    currentScreen = AppScreen.Home
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -50,7 +75,9 @@ data class ArtCanvas(
 )
 
 @Composable
-fun GraffiXHomeScreen() {
+fun GraffiXHomeScreen(
+    onOpenCanvas: (ArtCanvas?) -> Unit = {}
+) {
 
     var selectedCanvas by remember {
         mutableStateOf<ArtCanvas?>(null)
@@ -256,7 +283,7 @@ fun GraffiXHomeScreen() {
 
                     Button(
                         onClick = {
-                            // Navigate to canvas screen
+
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
@@ -268,7 +295,7 @@ fun GraffiXHomeScreen() {
 
                     Button(
                         onClick = {
-                            // Navigate to canvas screen
+                            onOpenCanvas(canvas)
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
