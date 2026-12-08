@@ -30,7 +30,7 @@ enum class AppScreen {
     Home,
     DrawingCanvas
 }
-
+//Fix any compatibility issue with macos
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
