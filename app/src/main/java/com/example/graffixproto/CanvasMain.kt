@@ -100,11 +100,14 @@ fun DrawingCanvasScreen(
             ) {
                 CanvasControls(
                     selectedColor = state.selectedColor,
-                    colors = allColors,
                     onSelectColor = { viewModel.onAction(DrawingAction.OnSelectColor(it)) },
                     brushSize = state.brushSize,
                     onSelectBrushSize = { viewModel.onAction(DrawingAction.OnSelectBrushSize(it)) },
-                    onClearCanvas = { viewModel.onAction(DrawingAction.OnClearCanvasClick) }
+                    onClearCanvas = { viewModel.onAction(DrawingAction.OnClearCanvasClick) },
+                    colorPalette = state.colorPalette,
+                    onEditColorPalette = {
+                            i, c -> viewModel.onAction(DrawingAction.OnEditColorPalette(i, c)) }
+
                 )
             }
         }

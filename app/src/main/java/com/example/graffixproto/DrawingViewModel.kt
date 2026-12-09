@@ -13,16 +13,15 @@ data class DrawingState(
     val brushSize: Float = 10f,
     val currentPath: PathData? = null,
     val paths: List<PathData> = emptyList(),
-)
-
-val allColors = listOf(
-    Color.Black,
-    Color.Red,
-    Color.Blue,
-    Color.Green,
-    Color.Yellow,
-    Color.Magenta,
-    Color.Cyan,
+    val colorPalette: List<Color> = listOf(
+        Color.Black,
+        Color.Red,
+        Color.Blue,
+        Color.Green,
+        Color.Yellow,
+        Color.Magenta,
+        Color.Cyan,
+    )
 )
 
 data class PathData(
@@ -39,6 +38,7 @@ sealed interface DrawingAction {
     data class OnSelectColor(val color: Color) : DrawingAction
     data class OnSelectBrushSize(val size: Float) : DrawingAction
     data object OnClearCanvasClick : DrawingAction
+    data class OnEditColorPalette(val index: Int, val color: Color) : DrawingAction
 }
 
 class DrawingViewModel : ViewModel() {
@@ -54,6 +54,17 @@ class DrawingViewModel : ViewModel() {
             DrawingAction.OnPathEnd -> onPathEnd()
             is DrawingAction.OnSelectColor -> onSelectColor(action.color)
             is DrawingAction.OnSelectBrushSize -> onSelectBrushSize(action.size)
+            is DrawingAction.OnEditColorPalette -> onEditColorPalette(action.index, action.color)
+        }
+    }
+
+    private fun onEditColorPalette(index: Int, color: Color) {
+        _state.update {
+            val old = it.colorPalette[index]
+            it.copy(
+                colorPalette = it.colorPalette.toMutableList().apply { set(index, color) },
+                selectedColor = if (it.selectedColor == old) color else it.selectedColor
+            )
         }
     }
 
