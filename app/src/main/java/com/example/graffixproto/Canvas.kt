@@ -71,7 +71,7 @@ fun DrawingCanvas(
     }
 }
 
-private fun DrawScope.drawPath(
+internal fun DrawScope.drawPath(
     path: List<Offset>,
     color: Color,
     thickness: Float = 10f,

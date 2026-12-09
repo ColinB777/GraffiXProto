@@ -1,5 +1,6 @@
 package com.example.graffixproto
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -9,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -20,6 +23,7 @@ fun DrawingCanvasScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
 
     Scaffold(
         topBar = {
@@ -54,6 +58,7 @@ fun DrawingCanvasScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
+                    .onSizeChanged { canvasSize = it }
             )
             Surface(
                 color = Color.White,
