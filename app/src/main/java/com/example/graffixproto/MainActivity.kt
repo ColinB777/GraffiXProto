@@ -28,7 +28,8 @@ import com.example.graffixproto.ui.theme.GraffiXProtoTheme
 
 enum class AppScreen {
     Home,
-    DrawingCanvas
+    DrawingCanvas,
+    Gallery
 }
 //Fix any compatibility issue with macos
 class MainActivity : ComponentActivity() {
@@ -50,11 +51,23 @@ class MainActivity : ComponentActivity() {
                                 onOpenCanvas = { canvas ->
                                     activeCanvas = canvas
                                     currentScreen = AppScreen.DrawingCanvas
+                                },
+                                onOpenGallery = { canvas ->
+                                    activeCanvas = canvas
+                                    currentScreen = AppScreen.Gallery
                                 }
                             )
                         }
                         AppScreen.DrawingCanvas -> {
                             DrawingCanvasScreen(
+                                canvasName = activeCanvas?.name ?: "New Canvas",
+                                onBack = {
+                                    currentScreen = AppScreen.Home
+                                },
+                            )
+                        }
+                        AppScreen.Gallery -> {
+                            GalleryScreen(
                                 canvasName = activeCanvas?.name ?: "New Canvas",
                                 onBack = {
                                     currentScreen = AppScreen.Home
@@ -76,7 +89,8 @@ data class ArtCanvas(
 
 @Composable
 fun GraffiXHomeScreen(
-    onOpenCanvas: (ArtCanvas?) -> Unit = {}
+    onOpenCanvas: (ArtCanvas?) -> Unit = {},
+    onOpenGallery: (ArtCanvas?) -> Unit = {}
 ) {
 
     var selectedCanvas by remember {
@@ -283,7 +297,7 @@ fun GraffiXHomeScreen(
 
                     Button(
                         onClick = {
-
+                            onOpenGallery(canvas)
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(

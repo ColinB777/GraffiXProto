@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.example.graffixproto"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -37,6 +39,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.coil.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

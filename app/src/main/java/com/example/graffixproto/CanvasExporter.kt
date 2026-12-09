@@ -69,9 +69,18 @@ suspend fun saveDrawingToAppStorage(context: Context, bitmap: Bitmap): File =
     withContext(Dispatchers.IO) {
         val dir = File(context.filesDir, "drawings") //makes path cuz nothin' exists without it
         dir.mkdirs() //create it if it's missing; it's safe every call
-        val file = File(dir, "drawing_${System.currentTimeMillis()}.png") //TODO: add some name field
+        val file = File(dir, "drawing_${System.currentTimeMillis()}.png")
         FileOutputStream(file).use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         } //opens file to write upon
         file
+    }
+
+suspend fun loadSavedDrawings(context: Context): List<File> =
+    withContext(Dispatchers.IO) {
+        val dir = File(context.filesDir, "drawings")
+        dir.listFiles() //list every file in the folder, or null, then filters
+            ?.filter { it.extension == "png" }
+            ?.sortedByDescending { it.lastModified() }
+            ?: emptyList() //folder missing nothin' saved yet
     }

@@ -22,7 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun DrawingCanvasScreen(
     canvasName: String = "New Canvas",
     viewModel: DrawingViewModel = viewModel(),
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -83,7 +83,7 @@ fun DrawingCanvasScreen(
                     density = density,
                     context = context,
                     canvasSize = canvasSize,
-                    paths = state.paths
+                    paths = state.paths,
 
                 )
             }

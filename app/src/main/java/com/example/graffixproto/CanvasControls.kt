@@ -55,7 +55,7 @@ fun CanvasControls(
     canvasSize: IntSize,
     paths: List<PathData>,
     context: Context,
-    density: Density
+    density: Density,
 ) {
     var editingIndex by remember { mutableStateOf<Int?>(null) }
     Column(
