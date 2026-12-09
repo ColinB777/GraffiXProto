@@ -23,12 +23,24 @@ fun DrawingCanvasScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
+    // Automatically clear canvas state whenever leaving this screen
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.onAction(DrawingAction.OnClearCanvasClick)
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(canvasName) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = {
+                            viewModel.onAction(DrawingAction.OnClearCanvasClick)
+                            onBack()
+                        }
+                    ) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -39,8 +51,11 @@ fun DrawingCanvasScreen(
                     IconButton(
                         onClick = {
                             if (state.paths.isNotEmpty()) {
-                                onSave(state.paths)
+                                val savedPaths = state.paths.toList()
+                                viewModel.onAction(DrawingAction.OnClearCanvasClick)
+                                onSave(savedPaths)
                             } else {
+                                viewModel.onAction(DrawingAction.OnClearCanvasClick)
                                 onBack()
                             }
                         }
