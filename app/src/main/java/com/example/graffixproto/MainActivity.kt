@@ -1,6 +1,9 @@
 package com.example.graffixproto
 
+import android.content.Context
 import android.os.Bundle
+import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,11 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.graffixproto.ui.theme.GraffiXProtoTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 enum class AppScreen {
@@ -39,7 +46,10 @@ data class Artwork(
     val title: String,
     val author: String,
     val datePosted: String = "Just now",
-    val paths: List<PathData> = emptyList()
+    val paths: List<PathData> = emptyList(),
+    val size: IntSize,
+    val density: Density,
+    val context: Context,
 )
 
 data class ArtCanvas(
@@ -124,13 +134,16 @@ class MainActivity : ComponentActivity() {
                                 onBack = {
                                     currentScreen = AppScreen.ExploreGallery
                                 },
-                                onSave = { newPaths ->
+                                onSave = { newPaths, newSize, newDensity, context ->
                                     activeCanvas?.let { targetCanvas ->
                                         val newArt = Artwork(
                                             title = "Street Piece #${targetCanvas.artworks.size + 1}",
                                             author = "You",
                                             datePosted = "Just now",
-                                            paths = newPaths
+                                            paths = newPaths,
+                                            size = newSize,
+                                            density = newDensity,
+                                            context = context,
                                         )
                                         targetCanvas.artworks.add(0, newArt)
                                     }
@@ -492,7 +505,8 @@ fun ArtworkGalleryScreen(
                 FullArtworkViewerDialog(
                     artwork = artwork,
                     locationName = canvas.name,
-                    onDismiss = { selectedArtworkForView = null }
+                    onDismiss = { selectedArtworkForView = null },
+                    context = artwork.context
                 )
             }
         }
@@ -503,8 +517,10 @@ fun ArtworkGalleryScreen(
 fun FullArtworkViewerDialog(
     artwork: Artwork,
     locationName: String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    context: Context,
 ) {
+    val scope = rememberCoroutineScope()
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -588,6 +604,19 @@ fun FullArtworkViewerDialog(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF333333))
                     ) {
                         Text("Close Full View")
+                    }
+                    Button(
+                        onClick = {Log.d("Canvas", "0 = here")
+                            scope.launch {
+                                val bitmap = renderDrawingToBitmap(artwork.paths, artwork.size, artwork.density)
+                                val uri = saveBitmapToGallery(context, bitmap)
+                                Log.d("Canvas", "1 = here")
+                                val message = if (uri != null) "Saved to gallery!" else "Save failed"
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                    ) {
+                        Text("Save Art")
                     }
                 }
             }

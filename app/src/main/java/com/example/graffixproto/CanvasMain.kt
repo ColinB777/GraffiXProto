@@ -1,5 +1,6 @@
 package com.example.graffixproto
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -10,8 +11,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -19,9 +26,12 @@ fun DrawingCanvasScreen(
     canvasName: String = "New Canvas",
     viewModel: DrawingViewModel = viewModel(),
     onBack: () -> Unit,
-    onSave: (List<PathData>) -> Unit = {}
+    onSave: (List<PathData>, IntSize, Density, Context) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+    val context = LocalContext.current
 
     // Automatically clear canvas state whenever leaving this screen
     DisposableEffect(Unit) {
@@ -53,7 +63,7 @@ fun DrawingCanvasScreen(
                             if (state.paths.isNotEmpty()) {
                                 val savedPaths = state.paths.toList()
                                 viewModel.onAction(DrawingAction.OnClearCanvasClick)
-                                onSave(savedPaths)
+                                onSave(savedPaths, canvasSize, density, context)
                             } else {
                                 viewModel.onAction(DrawingAction.OnClearCanvasClick)
                                 onBack()
@@ -82,6 +92,7 @@ fun DrawingCanvasScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
+                    .onSizeChanged { canvasSize = it }
             )
             Surface(
                 color = Color.White,
