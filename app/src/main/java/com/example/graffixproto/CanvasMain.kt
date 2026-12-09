@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,7 +18,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun DrawingCanvasScreen(
     canvasName: String = "New Canvas",
     viewModel: DrawingViewModel = viewModel(),
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onSave: (List<PathData>) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -33,6 +35,17 @@ fun DrawingCanvasScreen(
                 actions = {
                     IconButton(onClick = { viewModel.onAction(DrawingAction.OnClearCanvasClick) }) {
                         Icon(Icons.Default.Delete, contentDescription = "Clear Canvas")
+                    }
+                    IconButton(
+                        onClick = {
+                            if (state.paths.isNotEmpty()) {
+                                onSave(state.paths)
+                            } else {
+                                onBack()
+                            }
+                        }
+                    ) {
+                        Icon(Icons.Default.Check, contentDescription = "Save & Post Artwork")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

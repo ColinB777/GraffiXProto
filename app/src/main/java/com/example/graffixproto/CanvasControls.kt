@@ -113,13 +113,6 @@ fun CanvasControls(
             ) {
                 Text("Clear Canvas")
             }
-            Button(
-                onClick = {
-
-                }
-            ) {
-                Text("Post Art")
-            }
         }
     }
 }
