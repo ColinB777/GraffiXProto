@@ -149,7 +149,10 @@ fun CanvasControls(
             }
             Button(
                 onClick = {
-
+                    scope.launch {
+                        val bitmap = renderDrawingToBitmap(paths, canvasSize, density)
+                        saveDrawingToAppStorage(context, bitmap)
+                    }
                 }
             ) {
                 Text("Post Art")

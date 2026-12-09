@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
 
 suspend fun renderDrawingToBitmap(
     paths: List<PathData>,
@@ -62,3 +64,14 @@ suspend fun saveBitmapToGallery(context: Context, bitmap: Bitmap): Uri? = withCo
         resolver.update(uri, values, null, null)
         uri //last expression in a lambda is its result
 }
+
+suspend fun saveDrawingToAppStorage(context: Context, bitmap: Bitmap): File =
+    withContext(Dispatchers.IO) {
+        val dir = File(context.filesDir, "drawings") //makes path cuz nothin' exists without it
+        dir.mkdirs() //create it if it's missing; it's safe every call
+        val file = File(dir, "drawing_${System.currentTimeMillis()}.png") //TODO: add some name field
+        FileOutputStream(file).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        } //opens file to write upon
+        file
+    }
