@@ -11,6 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -23,7 +25,11 @@ fun DrawingCanvasScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -72,7 +78,12 @@ fun DrawingCanvasScreen(
                     onClearCanvas = { viewModel.onAction(DrawingAction.OnClearCanvasClick) },
                     colorPalette = state.colorPalette,
                     onEditColorPalette = {
-                            i, c -> viewModel.onAction(DrawingAction.OnEditColorPalette(i, c)) }
+                            i, c -> viewModel.onAction(DrawingAction.OnEditColorPalette(i, c)) },
+                    scope = scope,
+                    density = density,
+                    context = context,
+                    canvasSize = canvasSize,
+                    paths = state.paths
 
                 )
             }

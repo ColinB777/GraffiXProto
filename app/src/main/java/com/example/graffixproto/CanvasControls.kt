@@ -1,5 +1,7 @@
 package com.example.graffixproto
 
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,8 +34,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @Composable
 fun CanvasControls(
@@ -44,7 +50,12 @@ fun CanvasControls(
     onClearCanvas: () -> Unit,
     modifier: Modifier = Modifier,
     colorPalette: List<Color>,
-    onEditColorPalette: (Int, Color) -> Unit
+    onEditColorPalette: (Int, Color) -> Unit,
+    scope: CoroutineScope,
+    canvasSize: IntSize,
+    paths: List<PathData>,
+    context: Context,
+    density: Density
 ) {
     var editingIndex by remember { mutableStateOf<Int?>(null) }
     Column(
@@ -143,6 +154,18 @@ fun CanvasControls(
             ) {
                 Text("Post Art")
             }
+            Button(
+                onClick = {
+                    scope.launch {
+                        val bitmap = renderDrawingToBitmap(paths, canvasSize, density)
+                        val uri = saveBitmapToGallery(context, bitmap)
+                        val message = if (uri != null) "Saved to gallery!" else "Save failed"
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    }
+                },
+            ) {
+                Text("Save Art")
+            }
         }
     }
 }
@@ -169,3 +192,4 @@ fun ColorPickerDialog(initial: Color, onDismiss: () -> Unit, onConfirm: (Color) 
         }
     )
 }
+

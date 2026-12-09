@@ -44,7 +44,7 @@ suspend fun saveBitmapToGallery(context: Context, bitmap: Bitmap): Uri? = withCo
             put(MediaStore.Images.Media.DISPLAY_NAME, "drawing_${System.currentTimeMillis()}.png")
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
             put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/DrawingCanvas")
-            put(MediaStore.Images.Media.IS_PENDING, 1) //hides from other apps
+            put(MediaStore.Images.Media.IS_PENDING, 1) //hides from other apps cuz
         }
 
         //create an empty entry, which gives back its address (a Uri)
