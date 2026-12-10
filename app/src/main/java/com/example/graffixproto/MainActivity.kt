@@ -39,7 +39,9 @@ enum class AppScreen {
     Home,
     ExploreGallery,
     CreateDrawing,
-    MyArt
+    MyArt,
+    Favorites,
+    Profile
 }
 
 data class Artwork(
@@ -97,7 +99,11 @@ class MainActivity : ComponentActivity() {
                         )
                     )
                 }
-
+                val favoriteIds = remember { mutableStateListOf<String>() }
+                val toggleFavorite: (Artwork) -> Unit = { artwork ->
+                    if (artwork.id in favoriteIds) favoriteIds.remove(artwork.id)
+                    else favoriteIds.add(artwork.id)
+                }
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -114,7 +120,9 @@ class MainActivity : ComponentActivity() {
                                     activeCanvas = canvas
                                     currentScreen = AppScreen.CreateDrawing
                                 },
-                                onMyArt = { currentScreen = AppScreen.MyArt }
+                                onMyArt = { currentScreen = AppScreen.MyArt },
+                                onFavorites = { currentScreen = AppScreen.Favorites },
+                                onProfile = { currentScreen = AppScreen.Profile }
                             )
                         }
                         AppScreen.MyArt -> {
@@ -123,11 +131,28 @@ class MainActivity : ComponentActivity() {
                                 onBack = { currentScreen = AppScreen.Home }
                             )
                         }
+                        AppScreen.Favorites -> {
+                            FavoritesScreen(
+                                canvases = canvases,
+                                favoriteIds = favoriteIds,
+                                onToggleFavorite = toggleFavorite,
+                                onBack = { currentScreen = AppScreen.Home }
+                            )
+                        }
+                        AppScreen.Profile -> {
+                            ProfileScreen(
+                                canvases = canvases,
+                                favoriteCount = favoriteIds.size,
+                                onBack = { currentScreen = AppScreen.Home }
+                            )
+                        }
                         AppScreen.ExploreGallery -> {
                             activeCanvas?.let { canvas ->
                                 ArtworkGalleryScreen(
                                     canvas = canvas,
                                     onBack = { currentScreen = AppScreen.Home },
+                                    favoriteIds = favoriteIds,
+                                    onToggleFavorite = toggleFavorite,
                                     onCreateNewArtwork = {
                                         currentScreen = AppScreen.CreateDrawing
                                     }
@@ -171,7 +196,9 @@ fun GraffiXHomeScreen(
     canvases: List<ArtCanvas>,
     onExploreGallery: (ArtCanvas) -> Unit = {},
     onCreateArtwork: (ArtCanvas) -> Unit = {},
-    onMyArt: () -> Unit = {}
+    onMyArt: () -> Unit = {},
+    onFavorites: () -> Unit = {},
+    onProfile: () -> Unit = {}
 ) {
     var selectedCanvas by remember {
         mutableStateOf<ArtCanvas?>(null)
@@ -215,7 +242,7 @@ fun GraffiXHomeScreen(
                 color = Color.White,
                 shadowElevation = 5.dp
             ) {
-                IconButton(onClick = { }) {
+                IconButton(onClick = onProfile) {
                     Icon(
                         Icons.Default.Person,
                         contentDescription = "Profile",
@@ -364,13 +391,13 @@ fun GraffiXHomeScreen(
                 )
                 NavigationBarItem(
                     selected = false,
-                    onClick = { },
+                    onClick = onFavorites,
                     icon = { Icon(Icons.Default.Favorite, contentDescription = "Favorites") },
                     label = { Text("Favorites") }
                 )
                 NavigationBarItem(
                     selected = false,
-                    onClick = { },
+                    onClick = onProfile,
                     icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
                     label = { Text("Profile") }
                 )
@@ -384,7 +411,9 @@ fun GraffiXHomeScreen(
 fun ArtworkGalleryScreen(
     canvas: ArtCanvas,
     onBack: () -> Unit,
-    onCreateNewArtwork: () -> Unit
+    onCreateNewArtwork: () -> Unit,
+    favoriteIds: List<String> = emptyList(),
+    onToggleFavorite: (Artwork) -> Unit = {}
 ) {
     var selectedArtworkForView by remember { mutableStateOf<Artwork?>(null) }
 
@@ -461,15 +490,35 @@ fun ArtworkGalleryScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column {
-                                        Text(artwork.title, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                        Text("By ${artwork.author} • ${artwork.datePosted}", fontSize = 12.sp, color = Color.Gray)
-                                    }
-                                    IconButton(onClick = { selectedArtworkForView = artwork }) {
-                                        Icon(
-                                            Icons.Default.Fullscreen,
-                                            contentDescription = "Expand Fullscreen",
-                                            tint = Color(0xFF263A32)
+                                        Text(
+                                            artwork.title,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 18.sp
                                         )
+                                        Text(
+                                            "By ${artwork.author} • ${artwork.datePosted}",
+                                            fontSize = 12.sp,
+                                            color = Color.Gray
+                                        )
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        val isFavorite = artwork.id in favoriteIds
+                                        IconButton(onClick = { onToggleFavorite(artwork) }) {
+                                            Icon(
+                                                if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                                contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
+                                                tint = if (isFavorite) Color(0xFFE53935) else Color(
+                                                    0xFF263A32
+                                                )
+                                            )
+                                        }
+                                        IconButton(onClick = { selectedArtworkForView = artwork }) {
+                                            Icon(
+                                                Icons.Default.Fullscreen,
+                                                contentDescription = "Expand Fullscreen",
+                                                tint = Color(0xFF263A32)
+                                            )
+                                        }
                                     }
                                 }
 
