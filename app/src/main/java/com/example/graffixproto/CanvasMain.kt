@@ -7,6 +7,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Redo
+import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -27,7 +29,7 @@ fun DrawingCanvasScreen(
     canvasName: String = "New Canvas",
     viewModel: DrawingViewModel = viewModel(),
     onBack: () -> Unit,
-    onSave: (List<PathData>, IntSize, Density, Context) -> Unit,
+    onSave: (List<PathData>, IntSize, Density, Context) -> Unit
 ) {
     val state by viewModel.state.collectAsState()
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
@@ -68,6 +70,7 @@ fun DrawingCanvasScreen(
                             dialogText = "You will lose your current progress."
                         )
                     }
+
                     IconButton(
                         onClick = {
                             if (state.paths.isNotEmpty()) {
@@ -119,8 +122,9 @@ fun DrawingCanvasScreen(
                     )) },
                     colorPalette = state.colorPalette,
                     onEditColorPalette = {
-                            i, c -> viewModel.onAction(DrawingAction.OnEditColorPalette(i, c)) }
-
+                            i, c -> viewModel.onAction(DrawingAction.OnEditColorPalette(i, c)) },
+                    onUndoAction = { viewModel.onAction(DrawingAction.OnUndoAction) },
+                    onRedoAction = { viewModel.onAction(DrawingAction.OnRedoAction) }
                 )
             }
         }

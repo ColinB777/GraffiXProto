@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.Deque
 
 data class DrawingState(
     val selectedColor: Color = Color.Black,
@@ -23,7 +24,9 @@ data class DrawingState(
         Color("#75E641".toColorInt()),
         Color("#3E96E5".toColorInt()),
         Color("#B728E8".toColorInt()),
-    )
+        Color("#F030BC".toColorInt()),
+    ),
+    val redoDeque: ArrayDeque<PathData> = ArrayDeque<PathData>()
 )
 
 data class PathData(
@@ -31,7 +34,7 @@ data class PathData(
     val color: Color,
     val thickness: Float = 10f,
     val opacity: Float = 1f,
-    val path: List<Offset>,
+    val path: List<Offset>
 )
 
 sealed interface DrawingAction {
@@ -43,6 +46,8 @@ sealed interface DrawingAction {
     data class OnSelectBrushOpacity(val opacity: Float): DrawingAction
     data object OnClearCanvasClick : DrawingAction
     data class OnEditColorPalette(val index: Int, val color: Color) : DrawingAction
+    data object OnUndoAction : DrawingAction
+    data object OnRedoAction: DrawingAction
 }
 
 class DrawingViewModel : ViewModel() {
@@ -60,6 +65,8 @@ class DrawingViewModel : ViewModel() {
             is DrawingAction.OnSelectBrushSize -> onSelectBrushSize(action.size)
             is DrawingAction.OnSelectBrushOpacity -> onSelectBrushOpacity(action.opacity)
             is DrawingAction.OnEditColorPalette -> onEditColorPalette(action.index, action.color)
+            DrawingAction.OnUndoAction -> onUndoAction()
+            DrawingAction.OnRedoAction -> onRedoAction()
         }
     }
 
@@ -115,8 +122,9 @@ class DrawingViewModel : ViewModel() {
                     color = it.selectedColor,
                     thickness = it.brushSize,
                     opacity = it.brushOpacity,
-                    path = emptyList(),
+                    path = emptyList()
                 ),
+                redoDeque = ArrayDeque<PathData>()
             )
         }
     }
@@ -136,7 +144,33 @@ class DrawingViewModel : ViewModel() {
         _state.update {
             it.copy(
                 currentPath = null,
-                paths = emptyList()
+                paths = emptyList(),
+                redoDeque = ArrayDeque<PathData>()
+            )
+        }
+    }
+
+    private fun onUndoAction() {
+        if (state.value.paths.isEmpty()) {
+            return
+        }
+        _state.update {
+            val lastAction = it.paths.last()
+            it.redoDeque.addLast(lastAction)
+            it.copy(
+                paths = it.paths.dropLast(1),
+            )
+        }
+    }
+
+    private fun onRedoAction() {
+        if (state.value.redoDeque.isEmpty()) {
+            return
+        }
+        _state.update {
+            val lastAction = it.redoDeque.removeLast()
+            it.copy(
+                paths = it.paths + lastAction
             )
         }
     }
