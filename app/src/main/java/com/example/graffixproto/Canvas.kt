@@ -59,6 +59,7 @@ fun DrawingCanvas(
                 path = pathData.path,
                 color = pathData.color,
                 thickness = pathData.thickness,
+                opacity = pathData.opacity
             )
         }
         currentPath?.let { pathData ->
@@ -66,6 +67,7 @@ fun DrawingCanvas(
                 path = pathData.path,
                 color = pathData.color,
                 thickness = pathData.thickness,
+                opacity = pathData.opacity
             )
         }
     }
@@ -75,11 +77,12 @@ internal fun DrawScope.drawPath(
     path: List<Offset>,
     color: Color,
     thickness: Float = 10f,
+    opacity: Float = 1f
 ) {
     val smoothedPath = Path().apply {
         if (path.isNotEmpty()) {
             if (path.size == 1) { //draw when tapping
-                drawCircle(color = color, radius = thickness / 2, center = path.first())
+                drawCircle(color = color, radius = thickness / 2, center = path.first(), alpha = opacity)
                 return
             }
             moveTo(path.first().x, path.first().y)
@@ -109,5 +112,6 @@ internal fun DrawScope.drawPath(
             cap = StrokeCap.Round,
             join = StrokeJoin.Round,
         ),
+        alpha = opacity
     )
 }

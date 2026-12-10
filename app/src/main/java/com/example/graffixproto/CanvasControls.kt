@@ -40,8 +40,9 @@ fun CanvasControls(
     selectedColor: Color,
     onSelectColor: (Color) -> Unit,
     brushSize: Float,
+    brushOpacity: Float,
     onSelectBrushSize: (Float) -> Unit,
-    onClearCanvas: () -> Unit,
+    onSelectBrushOpacity: (Float) -> Unit,
     modifier: Modifier = Modifier,
     colorPalette: List<Color>,
     onEditColorPalette: (Int, Color) -> Unit
@@ -97,30 +98,51 @@ fun CanvasControls(
             )
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = "Size: ${brushSize.toInt()}px",
-                modifier = Modifier.width(80.dp),
-            )
-            Slider(
-                value = brushSize,
-                onValueChange = onSelectBrushSize,
-                valueRange = 2f..60f,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Box(
+        Column() {
+            Row(
                 modifier = Modifier
-                    .size(brushSize.dp.coerceIn(4.dp, 32.dp))
-                    .clip(CircleShape)
-                    .background(selectedColor),
-            )
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = "Size: ${brushSize.toInt()}px",
+                    modifier = Modifier.width(80.dp),
+                )
+                Slider(
+                    value = brushSize,
+                    onValueChange = onSelectBrushSize,
+                    valueRange = 2f..60f,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Box(
+                    modifier = Modifier
+                        .size(brushSize.dp.coerceIn(4.dp, 32.dp))
+                        .clip(CircleShape)
+                        .background(selectedColor),
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = "Opacity: ${brushOpacity*100}%",
+                    modifier = Modifier.width(80.dp),
+                )
+                Slider(
+                    value = brushOpacity,
+                    onValueChange = onSelectBrushOpacity,
+                    valueRange = 0.05f..1f,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+            }
         }
 
         Row(
@@ -130,12 +152,6 @@ fun CanvasControls(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-
-            Button(
-                onClick = onClearCanvas,
-            ) {
-                Text("Clear Canvas")
-            }
         }
     }
 }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 data class DrawingState(
     val selectedColor: Color = Color.Black,
     val brushSize: Float = 10f,
+    val brushOpacity: Float = 1f,
     val currentPath: PathData? = null,
     val paths: List<PathData> = emptyList(),
     val colorPalette: List<Color> = listOf(
@@ -28,6 +29,7 @@ data class PathData(
     val id: String,
     val color: Color,
     val thickness: Float = 10f,
+    val opacity: Float = 1f,
     val path: List<Offset>,
 )
 
@@ -37,6 +39,7 @@ sealed interface DrawingAction {
     data object OnPathEnd : DrawingAction
     data class OnSelectColor(val color: Color) : DrawingAction
     data class OnSelectBrushSize(val size: Float) : DrawingAction
+    data class OnSelectBrushOpacity(val opacity: Float): DrawingAction
     data object OnClearCanvasClick : DrawingAction
     data class OnEditColorPalette(val index: Int, val color: Color) : DrawingAction
 }
@@ -54,6 +57,7 @@ class DrawingViewModel : ViewModel() {
             DrawingAction.OnPathEnd -> onPathEnd()
             is DrawingAction.OnSelectColor -> onSelectColor(action.color)
             is DrawingAction.OnSelectBrushSize -> onSelectBrushSize(action.size)
+            is DrawingAction.OnSelectBrushOpacity -> onSelectBrushOpacity(action.opacity)
             is DrawingAction.OnEditColorPalette -> onEditColorPalette(action.index, action.color)
         }
     }
@@ -71,7 +75,7 @@ class DrawingViewModel : ViewModel() {
     private fun onSelectColor(color: Color) {
         _state.update {
             it.copy(
-                selectedColor = color,
+                selectedColor = color
             )
         }
     }
@@ -79,7 +83,15 @@ class DrawingViewModel : ViewModel() {
     private fun onSelectBrushSize(size: Float) {
         _state.update {
             it.copy(
-                brushSize = size,
+                brushSize = size
+            )
+        }
+    }
+
+    private fun onSelectBrushOpacity(opacity: Float) {
+        _state.update {
+            it.copy(
+                brushOpacity = opacity
             )
         }
     }
@@ -101,6 +113,7 @@ class DrawingViewModel : ViewModel() {
                     id = System.currentTimeMillis().toString(),
                     color = it.selectedColor,
                     thickness = it.brushSize,
+                    opacity = it.brushOpacity,
                     path = emptyList(),
                 ),
             )
@@ -122,7 +135,7 @@ class DrawingViewModel : ViewModel() {
         _state.update {
             it.copy(
                 currentPath = null,
-                paths = emptyList(),
+                paths = emptyList()
             )
         }
     }
