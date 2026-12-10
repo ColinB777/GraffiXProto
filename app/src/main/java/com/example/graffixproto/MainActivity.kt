@@ -38,7 +38,8 @@ import java.util.UUID
 enum class AppScreen {
     Home,
     ExploreGallery,
-    CreateDrawing
+    CreateDrawing,
+    MyArt
 }
 
 data class Artwork(
@@ -112,7 +113,14 @@ class MainActivity : ComponentActivity() {
                                 onCreateArtwork = { canvas ->
                                     activeCanvas = canvas
                                     currentScreen = AppScreen.CreateDrawing
-                                }
+                                },
+                                onMyArt = { currentScreen = AppScreen.MyArt }
+                            )
+                        }
+                        AppScreen.MyArt -> {
+                            MyArtGalleryScreen(
+                                canvases = canvases,
+                                onBack = { currentScreen = AppScreen.Home }
                             )
                         }
                         AppScreen.ExploreGallery -> {
@@ -162,7 +170,8 @@ class MainActivity : ComponentActivity() {
 fun GraffiXHomeScreen(
     canvases: List<ArtCanvas>,
     onExploreGallery: (ArtCanvas) -> Unit = {},
-    onCreateArtwork: (ArtCanvas) -> Unit = {}
+    onCreateArtwork: (ArtCanvas) -> Unit = {},
+    onMyArt: () -> Unit = {}
 ) {
     var selectedCanvas by remember {
         mutableStateOf<ArtCanvas?>(null)
@@ -349,7 +358,7 @@ fun GraffiXHomeScreen(
                 )
                 NavigationBarItem(
                     selected = false,
-                    onClick = { },
+                    onClick = onMyArt,
                     icon = { Icon(Icons.Default.Palette, contentDescription = "My Art") },
                     label = { Text("My Art") }
                 )
