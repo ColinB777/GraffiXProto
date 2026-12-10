@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -68,13 +69,13 @@ fun CanvasControls(
                             scaleX = scale
                             scaleY = scale
                         }
-                        .size(40.dp)
+                        .size(38.dp)
                         .clip(CircleShape)
                         .background(color)
                         .border(
                             width = 2.dp,
                             color = if (selectedColor == color) {
-                                Color.Black
+                                Color.Gray
                             } else {
                                 Color.Transparent
                             },
@@ -97,61 +98,60 @@ fun CanvasControls(
                 }
             )
         }
-
-        Column() {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = "Size: ${brushSize.toInt()}px",
-                    modifier = Modifier.width(80.dp),
-                )
-                Slider(
-                    value = brushSize,
-                    onValueChange = onSelectBrushSize,
-                    valueRange = 2f..60f,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Box(
+        Row {
+            Column {
+                Row(
                     modifier = Modifier
-                        .size(brushSize.dp.coerceIn(4.dp, 32.dp))
-                        .clip(CircleShape)
-                        .background(selectedColor),
-                )
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = "Size:\n${brushSize.toInt()}px",
+                        modifier = Modifier.width(80.dp),
+                    )
+                    Slider(
+                        value = brushSize,
+                        onValueChange = onSelectBrushSize,
+                        valueRange = 2f..60f,
+                        modifier = Modifier.weight(1f).width(200.dp),
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = "Opacity:\n${(brushOpacity * 100).toInt()}%",
+                        modifier = Modifier.width(80.dp),
+                    )
+                    Slider(
+                        value = brushOpacity,
+                        onValueChange = onSelectBrushOpacity,
+                        valueRange = 0.05f..1f,
+                        modifier = Modifier.weight(1f).width(200.dp),
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                }
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = "Opacity: ${brushOpacity*100}%",
-                    modifier = Modifier.width(80.dp),
-                )
-                Slider(
-                    value = brushOpacity,
-                    onValueChange = onSelectBrushOpacity,
-                    valueRange = 0.05f..1f,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
+//            Column(
+//                modifier = Modifier.width(80.dp).alignBy { it.measuredHeight },
+//                verticalArrangement = Arrangement.Center,
+//                horizontalAlignment = Alignment.CenterHorizontally,
+//            ) {
+//                Box(
+//                    modifier = Modifier
+//                        .size(brushSize.dp.coerceIn(4.dp, 32.dp))
+//                        .clip(CircleShape)
+//                        .background(selectedColor)
+//                        .alpha(brushOpacity)
+//                )
+//            }
         }
     }
 }

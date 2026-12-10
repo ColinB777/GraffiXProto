@@ -2,6 +2,7 @@ package com.example.graffixproto
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.core.graphics.toColorInt
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,12 +17,12 @@ data class DrawingState(
     val paths: List<PathData> = emptyList(),
     val colorPalette: List<Color> = listOf(
         Color.Black,
-        Color.Red,
-        Color.Blue,
-        Color.Green,
-        Color.Yellow,
-        Color.Magenta,
-        Color.Cyan,
+        Color("#EF3142".toColorInt()),
+        Color("#EFA031".toColorInt()),
+        Color("#F4F23D".toColorInt()),
+        Color("#75E641".toColorInt()),
+        Color("#3E96E5".toColorInt()),
+        Color("#B728E8".toColorInt()),
     )
 )
 
